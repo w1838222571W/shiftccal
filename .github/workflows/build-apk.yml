@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -124,6 +124,19 @@ jobs:
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: warn
           retention-days: 30
+
+      - name: 发布到 Releases（手机可直接下载）
+        if: success()
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0-debug
+          name: 倒计时台历 v1.0.0 (debug)
+          body: |
+            倒计时 + 倒班台历 Android 测试版（debug 签名，可直接安装）。
+            包名：com.yuanbao.shiftcal.debug
+          files: app/build/outputs/apk/debug/*.apk
+          overwrite_files: true
+          make_latest: true
 
       - name: 上传修好的工程
         if: always()
