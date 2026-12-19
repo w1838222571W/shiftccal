@@ -118,7 +118,7 @@ fun EventEditScreen(repo: Repo, id: String?, onClose: () -> Unit) {
             SwitchRow("每天汇总提醒", remindDaily) { remindDaily = it }
             if (existing != null) {
                 TextButton(onClick = { repo.events = repo.events.filter { it.id != existing.id }; onClose() },
-                    colors = ButtonDefaults.textButtonContentColor(contentColor = Color(0xFFFF8FA3))) {
+                    colors = ButtonDefaults.textButtonColors(contentColor = Color(0xFFFF8FA3))) {
                     Text("删除此纪念日")
                 }
             }
@@ -157,7 +157,7 @@ private fun SwitchRow(label: String, v: Boolean, on: (Boolean) -> Unit) {
 
 @Composable
 private fun NumberPick(label: String, from: Int, to: Int, v: Int, on: (Int) -> Unit) {
-    Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text("$label ", fontSize = 11.sp)
         IconButton(onClick = { on((v - 1).coerceAtLeast(from)) }, modifier = Modifier.size(24.dp)) { Text("−", fontSize = 14.sp) }
         Text("$v", fontSize = 12.sp, modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.Center)

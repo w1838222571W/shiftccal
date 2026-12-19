@@ -83,6 +83,7 @@ private fun EmptyHint(scale: Float, onAdd: () -> Unit) {
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun EventCard(ev: Event, scale: Float, style: String, onClick: () -> Unit) {
     val left = daysLeft(ev)

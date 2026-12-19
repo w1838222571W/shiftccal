@@ -27,7 +27,6 @@ import java.util.Calendar
 fun ScheduleScreen(repo: Repo, onOpenStats: () -> Unit, onOpenShiftMgr: () -> Unit,
                            onOpenSettings: () -> Unit, onNavigate: (String) -> Unit = {}) {
     var conf by remember { mutableStateOf(repo.sched) }
-    LaunchedEffect(Unit) { while(true){ kotlinx.coroutines.delay(1500); if(conf!=repo.sched||table!=repo.table||events.size!=repo.events.size) refresh() } }
     var table by remember { mutableStateOf(repo.table) }
     val events = remember { mutableStateListOf<Event>().also { it.addAll(repo.events) } }
     var ym by remember { mutableStateOf(D.nowYm()) }
@@ -35,7 +34,13 @@ fun ScheduleScreen(repo: Repo, onOpenStats: () -> Unit, onOpenShiftMgr: () -> Un
     var selDate by remember { mutableStateOf<String?>(null) }
 
     fun refresh() { conf = repo.sched; table = repo.table; events.clear(); events.addAll(repo.events) }
-    LaunchedEffect(Unit) { refresh() }
+    LaunchedEffect(Unit) {
+        refresh()
+        while (true) {
+            kotlinx.coroutines.delay(1500)
+            if (conf != repo.sched || table != repo.table || events.size != repo.events.size) refresh()
+        }
+    }
 
     if (!conf.enabled) {
         ModuleDisabled(onOpenSettings); return
@@ -91,8 +96,7 @@ fun ScheduleScreen(repo: Repo, onOpenStats: () -> Unit, onOpenShiftMgr: () -> Un
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Button(onClick = { ScheduleEngine.generate(conf, table, 730).also { repo.table = it; refresh() } },
-                modifier = Modifier.weight(1f).height(34.dp), contentPadding = PaddingValues(0.dp),
-                fontSize = 12.sp) { Text("⚙ 生成班表") }
+                modifier = Modifier.weight(1f).height(34.dp), contentPadding = PaddingValues(0.dp)) { Text("⚙ 生成班表", fontSize = 12.sp) }
             OutlinedButton(onClick = onOpenShiftMgr, modifier = Modifier.weight(1f).height(34.dp),
                 contentPadding = PaddingValues(0.dp)) { Text("🕒 班次", fontSize = 12.sp) }
             OutlinedButton(onClick = { ym = D.nowYm() }, modifier = Modifier.weight(1f).height(34.dp),

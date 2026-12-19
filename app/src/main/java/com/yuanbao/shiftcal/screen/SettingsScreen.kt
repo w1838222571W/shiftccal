@@ -11,6 +11,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -33,6 +34,7 @@ import com.yuanbao.shiftcal.util.ReminderScheduler
 private val SHIFT_COLORS = listOf("#FF6B6B","#FFA94D","#FFD43B","#51CF66","#20C997","#4DABF7","#B197FC","#FF8CC8","#8E8E93")
 
 /* ========== 设置页（班次管理 + 通知 + 排班 + 外观 + 备份） ========== */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(repo: Repo, initTab: Int = 0, onClose: () -> Unit) {
     val ctx = LocalContext.current
@@ -75,8 +77,7 @@ fun SettingsScreen(repo: Repo, initTab: Int = 0, onClose: () -> Unit) {
                 0 -> { // 通知
                     item {
                         CardC {
-                            key(permState)
-                            val granted = Perm.notifyEnabled(ctx)
+                            val granted = remember(permState) { Perm.notifyEnabled(ctx) }
                             Text("通知权限：${if (granted) "已开启" else "未开启"}", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface)
                             Spacer(Modifier.height(4.dp))
                             Text("iOS/安卓需在系统设置允许通知；安卓13+还需前台通知权限", fontSize = 10.sp,
@@ -195,15 +196,17 @@ fun SettingsScreen(repo: Repo, initTab: Int = 0, onClose: () -> Unit) {
                             LazyRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                                 items(SHIFT_COLORS.size) { c ->
                                     Box(Modifier.size(20.dp).clip(RoundedCornerShape(10.dp)).background(shiftColor(SHIFT_COLORS[c]))
-                                        .clickable { saveS(sched.copy(shifts = sched.shifts.toMutableList().also { l -> l[i] = s.copy(color = SHIFT_COLORS[c]) }) })
+                                        .clickable {
+                                            saveS(sched.copy(shifts = sched.shifts.toMutableList().also { l -> l[i] = s.copy(color = SHIFT_COLORS[c]) }))
+                                        }
                                         .padding(2.dp), contentAlignment = Alignment.Center) {
                                         if (s.color.equals(SHIFT_COLORS[c], true)) Text("✓", color = Color.White, fontSize = 10.sp)
                                     }
                                 }
                             }
                             if (sched.shifts.size > 1) {
-                                TextButton(onClick = { saveS(sched.copy(shifts = sched.shifts.filterIndexed { j, _ -> j != i }) }) } {},
-                                    colors = ButtonDefaults.textButtonContentColor(contentColor = Color(0xFFFF8FA3))) { Text("删除班次", fontSize = 11.sp) }
+                                TextButton(onClick = { saveS(sched.copy(shifts = sched.shifts.filterIndexed { j, _ -> j != i })) },
+                                    colors = ButtonDefaults.textButtonColors(contentColor = Color(0xFFFF8FA3))) { Text("删除班次", fontSize = 11.sp) }
                             }
                         }
                     }
@@ -264,7 +267,7 @@ private fun CardC(content: @Composable ColumnScope.() -> Unit) {
     }
 }
 
-@Composable private fun Hr() { Spacer(Modifier.height(6.dp)); androidx.compose.material3.HorizontalDivider(); Spacer(Modifier.height(6.dp)) }
+@Composable private fun Hr() { Spacer(Modifier.height(6.dp)); Divider(); Spacer(Modifier.height(6.dp)) }
 
 @Composable
 private fun Sw(label: String, v: Boolean, on: (Boolean) -> Unit) {
