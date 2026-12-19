@@ -1,0 +1,9 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/wRoot" android:orientation="vertical" android:padding="12dp"
+    android:background="@drawable/widget_bg" android:layout_width="match_parent" android:layout_height="match_parent">
+    <TextView android:id="@+id/wDate" android:textSize="11sp" android:textColor="#99EEF1FF" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+    <TextView android:id="@+id/wShift" android:textSize="22sp" android:textStyle="bold" android:textColor="#FFEEF1FF" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+    <TextView android:id="@+id/wTime" android:textSize="12sp" android:textColor="#CCEEF1FF" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+    <TextView android:id="@+id/wTomorrow" android:textSize="11sp" android:textColor="#99EEF1FF" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+    <TextView android:id="@+id/wEvent" android:textSize="11sp" android:textColor="#FFFFD166" android:maxLines="1" android:ellipsize="end" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+</LinearLayout>

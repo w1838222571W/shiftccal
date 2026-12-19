@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">倒计时台历</string>
+    <string name="widget_desc">显示今天班次与最近纪念日</string>
+</resources>
