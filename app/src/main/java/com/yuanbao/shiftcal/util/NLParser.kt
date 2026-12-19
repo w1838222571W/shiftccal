@@ -17,7 +17,7 @@ object NLParser {
     private val CN_NUM = mapOf(
         '零' to 0, '〇' to 0, '一' to 1, '二' to 2, '两' to 2, '三' to 3, '四' to 4,
         '五' to 5, '六' to 6, '七' to 7, '八' to 8, '九' to 9, '十' to 10,
-        '十一' to 11, '十二' to 12, '廿' to 20, '三十' to 30, '卅' to 30
+        '廿' to 20, '卅' to 30
     )
 
     private val HOLIDAYS = linkedMapOf(
@@ -185,7 +185,7 @@ object NLParser {
         val icon = ICON_RULES.firstOrNull { t.contains(it.first) }?.second ?: "🎉"
         val cat = CAT_RULES.firstOrNull { t.contains(it.first) }?.second ?: "其他"
 
-        val sb = StringBuilder("已添加「$title」· ${prettyDate(date)}")
+        val sb = StringBuilder("已添加「$title」· " + (date?.let { prettyDate(it) } ?: ""))
         if (isLunar) sb.append("（农历）")
         if (repeat) sb.append(" · 每年重复")
         if (!adv.isNullOrBlank()) sb.append(" · 提前${adv}天提醒")

@@ -128,6 +128,6 @@ object Lunar {
     private fun solarTermName(i: Int): String = arrayOf("小寒","立春","惊蛰","清明","立夏","芒种","小暑","立秋","白露","寒露","立冬","大雪","冬至","小寒")[i % 12]
     private fun daysBetween(a: Calendar, b: Calendar): Int {
         val ms = b.timeInMillis - a.timeInMillis
-        return Math.round(ms / 86400000.0)
+        return Math.round(ms / 86400000.0).toInt()
     }
 }
