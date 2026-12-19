@@ -33,16 +33,17 @@ class MainActivity : ComponentActivity() {
                         page == "settings" -> SettingsScreen(repo, settingsTab) { page = null }
                         page == "stats" -> StatsScreen(repo) { page = null }
                         page?.startsWith("edit") == true -> EventEditScreen(repo, page!!.removePrefix("edit").ifBlank { null }) { page = null }
-                        else -> Scaffold(
+                        else -> {
+                            LaunchedEffect(navTarget) {
+                                if (navTarget == 1 && repo.sched.enabled) tab = 1
+                                if (navTarget == 2) { navTarget = 0; page = "stats" }
+                            }
+                            Scaffold(
                             topBar = {
                                 Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.End) {
                                     TextButton(onClick = { page = "settings" }) { Text("⚙ 设置", fontSize = 12.sp) }
                                 }
                             },
-                            LaunchedEffect(navTarget) {
-                                if (navTarget == 1 && repo.sched.enabled) tab = 1
-                                if (navTarget == 2) { navTarget = 0; page = "stats" }
-                            }
                             bottomBar = {
                                 NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
                                     NavigationBarItem(selected = tab == 0, onClick = { tab = 0 },
@@ -62,6 +63,7 @@ class MainActivity : ComponentActivity() {
                                     onOpenSettings = { page = "settings" },
                                     onNavigate = { navTarget = if (it == "shift") 1 else if (it == "stats") 2 else 0 })
                             }
+                        }
                         }
                     }
                 }

@@ -13,7 +13,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.yuanbao.shiftcal.util.SecurePrefs
 
 /** 上架硬性要求：首次启动明示同意隐私政策；未同意不得进入主功能、不得初始化通知/广告。 */
 private const val PRIVACY_URL = "https://在此填入你的隐私政策网页地址.html"
@@ -22,17 +21,20 @@ private const val K_AGREED = "privacy_agreed_version"
 private const val K_AGREE_TIME = "privacy_agree_time"
 private const val K_AD_ENABLED = "ad_enabled"
 
+private fun privacyPrefs(ctx: Context) =
+    ctx.getSharedPreferences("shiftcal_privacy", Context.MODE_PRIVATE)
+
 object PrivacyGate {
-    fun agreed(ctx: Context): Boolean = SecurePrefs.get(ctx).getInt(K_AGREED, 0) >= 1
+    fun agreed(ctx: Context): Boolean = privacyPrefs(ctx).getInt(K_AGREED, 0) >= 1
 
     /** 不同意时广告/通知必须保持关闭 */
-    fun adsAllowed(ctx: Context): Boolean = agreed(ctx) && SecurePrefs.get(ctx).getBoolean(K_AD_ENABLED, false)
+    fun adsAllowed(ctx: Context): Boolean = agreed(ctx) && privacyPrefs(ctx).getBoolean(K_AD_ENABLED, false)
 }
 
 @Composable
 fun PrivacyDialog(onAgree: () -> Unit, onReject: () -> Unit) {
     val ctx = LocalContext.current
-    val prefs = remember { SecurePrefs.get(ctx) }
+    val prefs = remember { privacyPrefs(ctx) }
     var check1 by remember { mutableStateOf(false) }
     var check2 by remember { mutableStateOf(false) }
 
@@ -75,12 +77,13 @@ fun PrivacyDialog(onAgree: () -> Unit, onReject: () -> Unit) {
 }
 
 /** 忘记权限/弹窗状态后回到入口时调用：未同意则一律回到确认页 */
+@Composable
 fun requireAgreement(ctx: Context, content: @Composable () -> Unit) {
-    if (PrivacyGate.agreed(ctx)) content() else PrivacyDialog(
-        onAgree = { content() },
+    var agreed by remember { mutableStateOf(PrivacyGate.agreed(ctx)) }
+    if (agreed) content() else PrivacyDialog(
+        onAgree = { agreed = true },
         onReject = {
             // 非 Activity 场景直接结束进程；系统级退出
-            val pm = ctx.getSystemService(Context.POWER_SERVICE) as? android.os.PowerManager
             try {
                 (ctx as? android.app.Activity)?.finishAffinity()
             } catch (_: Throwable) {}
