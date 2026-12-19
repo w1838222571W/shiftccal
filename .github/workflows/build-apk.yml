@@ -1,0 +1,88 @@
+name: Build Debug APK
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出源码
+        uses: actions/checkout@v4
+
+      - name: 修复工程结构
+        run: |
+          set -e
+          PKG=app/src/main/java/com/yuanbao/shiftcal
+          mkdir -p app/src/main/res/values app/src/main/res/layout app/src/main/res/xml
+          if [ ! -f app/src/main/AndroidManifest.xml ] && [ -f "$PKG/AndroidManifest.xml" ]; then
+            cp "$PKG/AndroidManifest.xml" app/src/main/AndroidManifest.xml
+            echo "已补 AndroidManifest.xml"
+          fi
+          for f in res/values/strings.xml res/layout/widget_schedule.xml res/xml/backup_rules.xml res/xml/data_extraction_rules.xml res/xml/widget_info.xml; do
+            if [ -f "$PKG/$f" ] && [ ! -f "app/src/main/$f" ]; then
+              cp "$PKG/$f" "app/src/main/$f"
+              echo "已补 $f"
+            fi
+          done
+          if [ ! -f app/src/main/res/values/themes.xml ]; then
+            cat > app/src/main/res/values/themes.xml <<'XMLEOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <style name="Theme.ScheduleCal" parent="android:Theme.Material.Light.NoActionBar">
+                  <item name="android:windowBackground">#FFFFFFFF</item>
+                  <item name="android:statusBarColor">#FFFFFFFF</item>
+                  <item name="android:windowLightStatusBar">true</item>
+              </style>
+          </resources>
+          XMLEOF
+            echo "已补 themes.xml"
+          fi
+          echo "--- 工程结构检查 ---"
+          ls app/src/main
+          ls app/src/main/res
+
+      - name: 安装 JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: 装配 Gradle 8.4
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: "8.4"
+
+      - name: 编译 debug APK
+        run: gradle :app:assembleDebug --stacktrace --no-daemon
+
+      - name: 上传 APK
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shiftcal-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: 上传修好的工程
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shiftcal-fixed-project
+          path: |
+            app/src/main
+            app/proguard-rules.pro
+            app/build.gradle.kts
+            build.gradle.kts
+            settings.gradle.kts
+            gradle.properties
+            gradle
+            gradlew
+          if-no-files-found: warn
+          retention-days: 30
