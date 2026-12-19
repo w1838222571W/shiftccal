@@ -1,0 +1,62 @@
+name: Release 签名 APK（上架用）
+
+on:
+  push:
+    tags: [ "v*" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出源码
+        uses: actions/checkout@v4
+
+      - name: 安装 JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: 装配 Gradle 8.4
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: "8.4"
+
+      - name: 生成密钥库（来自仓库 Secrets）
+        if: ${{ env.STORE_BASE64 != '' }}
+        run: |
+          echo "$STORE_BASE64" | base64 -d > shiftcal-release.jks
+          echo "STORE_FILE=shiftcal-release.jks" >> $GITHUB_ENV
+
+      - name: 构建 release 签名 APK
+        run: gradle :app:assembleRelease --stacktrace --no-daemon
+        env:
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          STORE_BASE64: ${{ secrets.STORE_BASE64 }}
+
+      - name: 校验签名（商店提审前必查）
+        run: |
+          A=$(ls app/build/outputs/apk/release/*.apk | head -1)
+          echo "产物: $A"
+          ${ANDROID_HOME:-$HOME/Android/Sdk}/build-tools/34.0.0/apksigner verify --print-certs --verbose "$A"
+          echo "--- 包信息 ---"
+          ${ANDROID_HOME:-$HOME/Android/Sdk}/build-tools/34.0.0/aapt2 dump packagename "$A"
+          echo "--- targetSdk / 架构 ---"
+          ${ANDROID_HOME:-$HOME/Android/Sdk}/build-tools/34.0.0/aapt2 dump badging "$A" | grep -E "sdkVersion|targetSdkVersion|native-code|application-label|versionName"
+
+      - name: 上传上架产物
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shiftcal-release-apk
+          path: |
+            app/build/outputs/apk/release/*.apk
+            app/build/outputs/mapping/release/mapping.txt
+          if-no-files-found: error
+          retention-days: 30
